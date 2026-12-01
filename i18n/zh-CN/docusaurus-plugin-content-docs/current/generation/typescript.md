@@ -12,7 +12,7 @@ skelc gen ts --api \
 
 必须传 `--api`；省略或传 `--pub` 都会报错。输出包含 API 服务客户端、所需数据依赖，以及显式公开的 data、enum。
 
-`gen ts --api` 与 Go 的 API 生成命令支持可重复的 `--actor domain.NameActor`，按服务的 `for` 受众筛选；筛选与依赖规则见 [CLI 参考](/docs/cli)。
+`gen ts --api`、`gen ts-package --api` 与 Go 的 API 生成命令支持可重复的 `--actor domain.NameActor`，按服务的 `for` 受众筛选；筛选与依赖规则见 [CLI 参考](/docs/cli)。
 
 ## 弃用输出
 
@@ -67,10 +67,14 @@ Binary method 会自动携带 wire metadata，调用方无需自己传入；普�
 
 ## 共享类型
 
-没有 API 服务的领域也可以生成纯类型 API 包。跨领域类型依赖指向对方 API 包，包括显式公开的 data、enum。本领域的数据依赖自动收集，无需声明 `pub`。
+没有 API 服务的领域也可以生成纯类型 API 包。本领域的数据依赖会自动收集，无需声明 `pub`。生成 TypeScript 源码时，用 `--ts-import domain=package` 将跨领域导入映射到对应领域的 API 包。
 
-## Package 元数据
+## 生成 TypeScript 源码包
 
-使用 `--ts-as-module` 并配合 `--ts-module` 或 `--ts-module-scope`，能输出 package 信息。跨 domain 引用通过 `--skel-import` 加载契约，通过 `--ts-import domain=package` 映射 import。
+`skelc gen ts-package --api` 生成 TypeScript 源码和导出 `./index.ts` 的 `package.json`。TypeScript 构建按包名导入服务工厂，vRPC 客户端由应用自行提供。
+
+用 `--ts-package-name` 指定包名，或由 domain 加 npm scope、字面前缀或两者推导。对 `demo.user`，`--ts-package-scope @acme` 得到 `@acme/demo-userapi`；再加 `--ts-package-prefix skeled-` 得到 `@acme/skeled-demo-userapi`；只给前缀则得到无 scope 的名称。名称使用小写字母、数字、点、下划线和连字符；字面前缀可包含同样字符，但不能包含 `@` 或 `/`。
+
+外部 Skel 契约通过 `--skel-import domain=PATH` 提供，npm 导入用 `--ts-import domain=package` 映射（可追加 `@version`），也可用相同的 scope 和前缀推导。使用方需安装生成包声明的 peer 依赖，包括 `@yorun-ai/vrpc`。
 
 生成目录建议由 skelc 独占。生成完后，运行项目自己的 typecheck、测试和打包流程。

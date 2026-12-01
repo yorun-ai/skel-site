@@ -12,7 +12,7 @@ skelc gen ts --api \
 
 `--api` is required; omitting it or passing `--pub` is an error. skelc generates API service clients, their data dependencies, and explicitly public data and enums.
 
-`gen ts --api` and the Go API generators accept repeatable `--actor domain.NameActor` filters that select API services by their `for` audiences; see the [CLI reference](/docs/cli) for the selection and dependency rules.
+`gen ts --api`, `gen ts-package --api` and the Go API generators accept repeatable `--actor domain.NameActor` filters that select API services by their `for` audiences; see the [CLI reference](/docs/cli) for the selection and dependency rules.
 
 ## Deprecation Output
 
@@ -73,10 +73,25 @@ bundles one.
 
 ## Shared Types
 
-A domain without API services can still generate a types-only API package. Cross-domain imports reference the other domain’s API package, including its explicitly public data and enums. Local data dependencies are included without requiring `pub`.
+A domain without API services can still generate a types-only API package. Local data dependencies are included without requiring `pub`. When generating TypeScript source, map cross-domain imports to the other domain’s API package with `--ts-import domain=package`.
 
-## Package Metadata
+## Generate a TypeScript Source Package
 
-Pass `--ts-as-module` with `--ts-module` or `--ts-module-scope` to emit package metadata. Cross-domain contracts load through `--skel-import`; `--ts-import domain=package` maps language imports.
+`skelc gen ts-package --api` writes the TypeScript sources and a `package.json`
+that exports `./index.ts`. A TypeScript-aware build imports the service factory
+by package name; the application supplies its own vRPC client.
+
+Set the package name with `--ts-package-name`, or derive it from the domain with
+an npm scope, a literal prefix, or both. For `demo.user`,
+`--ts-package-scope @acme` yields `@acme/demo-userapi`; adding
+`--ts-package-prefix skeled-` yields `@acme/skeled-demo-userapi`, and a prefix
+alone yields an unscoped name. Names use lowercase letters, digits, dots,
+underscores, and hyphens; the literal prefix accepts the same characters but not
+`@` or `/`.
+
+Supply external Skel contracts with `--skel-import domain=PATH` and their npm
+imports with `--ts-import domain=package`, optionally appending `@version`, or
+derive those imports from the same scope and prefix. Install the generated peer
+dependencies, including `@yorun-ai/vrpc`, in the consuming project.
 
 The output directory should be exclusively owned by skelc. Run the consuming project's typecheck, tests, and package build after generation.

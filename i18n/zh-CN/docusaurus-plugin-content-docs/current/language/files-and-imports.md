@@ -69,7 +69,7 @@ skelc gen go-module \
   --skel-import identity.user=./user/pub/skel \
   --go-import identity.user=example.com/contracts/user \
   --go-out ./order/skeled \
-  --go-module example.com/contracts/order
+  --go-module-path example.com/contracts/order
 ```
 
 | 名称 | 示例 | 用途 |
