@@ -24,7 +24,7 @@ LSP 使用 JSON-RPC。stderr 只保留日志和诊断，默认使用 JSONL；需
 显式使用：
 
 ```bash
-skelc --log-format text gen go-module --skel-in ./domain/user/skel --go-out ./domain/user/skeled/golang --go-module go.yorun.ai/app/demo/user
+skelc --log-format text gen go-module --skel-in ./domain/user/skel --go-out ./domain/user/skeled/golang --go-module-path go.yorun.ai/app/demo/user
 ```
 
 普通日志只包含 `level` 和 `message`；结构化诊断还会带上 `code`、`severity`、`range`，有时还有 `related` 和 `suggestion`：
@@ -394,7 +394,7 @@ skelc gen go \
 skelc gen go-module \
   --skel-in ./domain/booker/skel \
   --go-out ./domain/booker/skeled/golang \
-  --go-module example.com/demo/booker/skeled
+  --go-module-path example.com/demo/booker/skeled
 ```
 
 同时生成 regular module 和 pub module：
@@ -406,8 +406,8 @@ skelc gen go-module \
   --go-out ./domain/user/skeled/golang \
   --go-pub-out ./domain/user/pub/skeled/golang \
   --go-import app=example.com/demo/skeled/apppub@v0.0.0-00010101000000-000000000000 \
-  --go-module example.com/demo/skeled/user \
-  --go-pub-module example.com/demo/skeled/userpub
+  --go-module-path example.com/demo/skeled/user \
+  --go-pub-module-path example.com/demo/skeled/userpub
 ```
 
 外部 domain 需要同时提供 Skel 和 Go import 映射：
@@ -420,18 +420,18 @@ skelc gen go-module \
   --skel-import user=./domain/user/pub/skel/skel \
   --go-import app=example.com/demo/apppub \
   --go-import user=example.com/demo/userpub \
-  --go-module example.com/demo/booker/skeled
+  --go-module-path example.com/demo/booker/skeled
 ```
 
 当所有 domain 遵循统一命名规则时，`--go-module-prefix` 可以推导外部 pub module 路径；显式 `--go-import domain=module` 映射优先。
 
-`gen go` 和 `gen go-module` 均支持 `--skel-import`、`--go-import`，以及互斥的 `--api` / `--pub`。这两个模式不能与 `--go-pub-out` 或 `--go-pub-module` 合用。
+`gen go` 和 `gen go-module` 均支持 `--skel-import`、`--go-import`，以及互斥的 `--api` / `--pub`。这两个模式不能与 `--go-pub-out` 或 `--go-pub-module-path` 合用。
 
 生成前会校验写入的 module 元数据。主 module、pub module 及由 prefix 推导的路径都必须是有效 Go module 路径，Go import 的版本必须是完整、带 `v` 前缀且与 module 路径兼容的语义版本。指向同一 Go module 的映射必须使用一致的版本；版本冲突（包括覆盖所选 runtime 依赖）会导致生成失败。
 
 `--api` 生成 portal 客户端，`--go-vrpc-version` 用于指定写入生成 module 的 vRPC 版本，不得低于 v0.17.0；该模式不接受 `--go-vine-version`。后端 Go 输出需要 Vine 的 `RegisterDomainDescriptor` API 和原生 UUID CBOR 支持，最低支持版本为 v0.33.0，默认依赖为 v0.33.0；详见[兼容性说明](/docs/compatibility#生成产物契约)。module prefix 会把 domain `shop.order` 推导为 `example.com/gen/shop/orderapi`，跨领域 API 类型引用对应的 `xxxapi` 包。
 
-`gen go --api`、`gen go-module --api` 和 `gen ts --api` 支持可重复的 `--actor domain.NameActor`，仅生成 `for` 声明匹配指定 actor 全称的服务。多个 actor 取服务并集；未启用 `--prune` 时省略参数会生成全部 API 服务。筛选保留服务的全部方法，不按认证模式或权限条件删减方法。未知名称、短名和导入别名会报错。未启用 `--prune` 时输出保留显式公开的 data / enum，其他数据类型及外部类型依赖只跟随选中的服务收集。
+`gen go --api`、`gen go-module --api`、`gen ts --api` 和 `gen ts-package --api` 支持可重复的 `--actor domain.NameActor`，仅生成 `for` 声明匹配指定 actor 全称的服务。多个 actor 取服务并集；未启用 `--prune` 时省略参数会生成全部 API 服务。筛选保留服务的全部方法，不按认证模式或权限条件删减方法。未知名称、短名和导入别名会报错。未启用 `--prune` 时输出保留显式公开的 data / enum，其他数据类型及外部类型依赖只跟随选中的服务收集。
 
 ```bash
 skelc gen ts --api \
@@ -451,18 +451,18 @@ skelc gen ts --api --prune --actor demo.user.UserActor --name demo.user.Extra \
   --skel-in ./skel --ts-out ./generated/user-api
 ```
 
-只保留所选服务、类型及其本领域类型依赖，包括递归类型和泛型实参；未引用的公开 data/enum 不再生成。只有 `--name` 时不选择服务，同时指定 Actor 和类型时取并集。`--prune` 要求 `--api` 和至少一个起点；`--name` 要求 `--prune`，且必须是当前领域的 data/enum，外部类型需在其所属领域生成。适用于 `gen go`、`gen go-module`、`gen ts`，包括 `--ts-as-module`。不启用裁剪时保留公开类型。`schema dep --api` 与生成共用选择逻辑，目标语言导入和包依赖由最终生成内容决定。
+只保留所选服务、类型及其本领域类型依赖，包括递归类型和泛型实参；未引用的公开 data/enum 不再生成。只有 `--name` 时不选择服务，同时指定 Actor 和类型时取并集。`--prune` 要求 `--api` 和至少一个起点；`--name` 要求 `--prune`，且必须是当前领域的 data/enum，外部类型需在其所属领域生成。适用于 `gen go`、`gen go-module`、`gen ts` 和 `gen ts-package`。不启用裁剪时保留公开类型。`schema dep --api` 与生成共用选择逻辑，目标语言导入和包依赖由最终生成内容决定。
 
 ### module 参数
 
 - `--skel-import domain=PATH`：外部 skel domain 路径，可重复传入
-- `--go-module MODULE`：显式指定当前输出 module
+- `--go-module-path MODULE`：显式指定当前输出 module
 - `--go-pub-out PATH`：pub Go module 输出目录；需要与 `--go-out` 一起使用
-- `--go-pub-module MODULE`：显式指定 pub 输出 module；未指定时默认为当前 module 加 `pub`
+- `--go-pub-module-path MODULE`：显式指定 pub 输出 module；未指定时默认为当前 module 加 `pub`
 - `--go-import domain=PACKAGE`：外部 domain 的 Go import path，可重复传入
 - `--go-module-prefix PREFIX`：用于推导 Go module / import path
 
-`--go-module-prefix`、`--go-module`、`--go-pub-module` 不能以 `/` 结尾。
+`--go-module-prefix`、`--go-module-path`、`--go-pub-module-path` 不能以 `/` 结尾。
 
 ### 生成行为
 
@@ -494,17 +494,20 @@ skelc gen ts --api \
 
 `gen ts` 必须传 `--api`，不接受 `--pub`。默认输出 API 服务客户端、其数据依赖，以及显式公开的 data 和 enum；没有 API 服务的领域也可以生成纯类型 API 包。
 
-要生成 package 元数据，加上 `--ts-as-module`，并用 `--ts-module` 或 `--ts-module-scope` 指定包名。外部 domain 通过可重复传入的 `--ts-import domain=package` 映射：
+使用 `gen ts-package --api` 生成 TypeScript 源码包。用 `--ts-package-name` 指定包名，或通过 `--ts-package-scope`、`--ts-package-prefix` 推导；外部 Skel 契约用 `--skel-import domain=PATH` 提供，npm 导入用 `--ts-import domain=package[@version]` 映射：
 
 ```bash
-skelc gen ts --api \
-  --skel-in ./domain/booker/skel \
-  --ts-out ./domain/booker/pub/skel/typescript \
-  --skel-import app=./domain/app/pub/skel/skel \
-  --skel-import user=./domain/user/pub/skel/skel
+skelc gen ts-package --api \
+  --ts-package-name @example/order-api \
+  --skel-in ./domain/order/skel \
+  --ts-out ./generated/order-api \
+  --skel-import demo.user=./domain/user/pub/skel \
+  --ts-import 'demo.user=@example/user-api@^2.0.0'
 ```
 
-生成的包名及依赖包名必须是有效的小写 npm 包名，例如 `@example/client`。指向同一 npm 包的显式版本约束必须一致，冲突会导致生成失败。自动推导出的通配版本不会覆盖显式约束。
+输出包含源码和导出 `./index.ts` 的 `package.json`。上例将 `demo.user` 映射到 `@example/user-api`，peer 版本为 `^2.0.0`；未指定版本时使用 `*`。按包名导入，并安装生成包声明的 peer 依赖，包括 `@yorun-ai/vrpc`。
+
+多个领域映射到同一 npm 包时，显式版本优先于未指定版本的映射。显式版本冲突会导致生成失败。
 
 ## 生成 pub skel
 

@@ -22,7 +22,7 @@ Go 的 bin 目录必须在 `PATH` 中。如果终端找不到 skelc，运行 `go
 CI 和需要可重复生成的场景建议锁死版本：
 
 ```bash
-go install go.yorun.ai/skel/cmd/skelc@v0.35.0
+go install go.yorun.ai/skel/cmd/skelc@v0.38.0
 ```
 
 模块路径为 `go.yorun.ai/skel`，可执行文件名为 `skelc`。

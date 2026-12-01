@@ -42,7 +42,7 @@ import demo.user as user
 --skel-import demo.user=../user/pub/skel
 ```
 
-逻辑 domain 名保持不变，路径和语言包名交给构建环境去映射。Go 和 TypeScript 生成分别用 `--go-import`、`--ts-import`。
+逻辑 domain 名保持不变，路径和语言包名由构建环境映射。生成 Go 代码用 `--go-import`，生成 TypeScript 用 `--ts-import`；`gen ts-package` 也可以用 `--ts-package-scope` 和 `--ts-package-prefix` 推导外部 npm 包名。
 
 ## 输出所有权
 

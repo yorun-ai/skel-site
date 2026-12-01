@@ -20,10 +20,10 @@ skelc gen go \
 skelc gen go-module \
   --skel-in ./skel \
   --go-out ./skeled/golang \
-  --go-module example.com/demo/user/skeled
+  --go-module-path example.com/demo/user/skeled
 ```
 
-如果还需要对外暴露 module，加上 `--go-pub-out` 和 `--go-pub-module` 就行。regular module 包含完整契约和服务端能力，pub module 暴露 `pub` 契约的 client/listener、`ext` 契约的 server/emitter，以及必要的类型。
+如果还需要对外暴露 module，加上 `--go-pub-out` 和 `--go-pub-module-path` 就行。regular module 包含完整契约和服务端能力，pub module 暴露 `pub` 契约的 client/listener、`ext` 契约的 server/emitter，以及必要的类型。
 
 ## 集合编码与校验
 
@@ -90,7 +90,7 @@ skelc gen go-module --api \
   --go-module-prefix example.com/gen
 ```
 
-领域为 `shop.order` 时，推导 module 为 `example.com/gen/shop/orderapi`，包名为 `orderapi`。`--go-module` 可覆盖 module 路径；`gen go --api` 写入已有模块。`--api` 与 `--pub` 互斥；默认 Go 生成用于后端实现，`--pub` 选择后端公共契约。`--api` 支持可重复的 `--actor domain.NameActor`，按服务的 `for` 受众筛选；筛选与依赖规则见 [CLI 参考](/docs/cli)。
+领域为 `shop.order` 时，推导 module 为 `example.com/gen/shop/orderapi`，包名为 `orderapi`。`--go-module-path` 可覆盖 module 路径；`gen go --api` 写入已有模块。`--api` 与 `--pub` 互斥；默认 Go 生成用于后端实现，`--pub` 选择后端公共契约。`--api` 支持可重复的 `--actor domain.NameActor`，按服务的 `for` 受众筛选；筛选与依赖规则见 [CLI 参考](/docs/cli)。
 
 API 客户端依赖 `go.yorun.ai/vrpc` v0.17.0 或更高版本，默认 v0.17.0；`--go-vrpc-version` 用于指定版本，低于该版本的取值会被拒绝。UUID 使用原生 `uuid.UUID`，其他扩展基础类型来自 `go.yorun.ai/skel/types`。跨领域类型依赖指向对应 `xxxapi` 包，不依赖 Vine。
 

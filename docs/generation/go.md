@@ -20,10 +20,10 @@ This mode writes Go source without creating a `go.mod`. Use it when the output l
 skelc gen go-module \
   --skel-in ./skel \
   --go-out ./skeled/golang \
-  --go-module example.com/demo/user/skeled
+  --go-module-path example.com/demo/user/skeled
 ```
 
-Add `--go-pub-out` and `--go-pub-module` to produce a public module alongside the regular one. The regular module carries the full contract and server capabilities; the public module exposes clients and listeners for `pub` contracts, servers and emitters for `ext` contracts, and their dependent types.
+Add `--go-pub-out` and `--go-pub-module-path` to produce a public module alongside the regular one. The regular module carries the full contract and server capabilities; the public module exposes clients and listeners for `pub` contracts, servers and emitters for `ext` contracts, and their dependent types.
 
 ## Collection Encoding and Validation
 
@@ -119,7 +119,7 @@ skelc gen go-module --api \
   --go-module-prefix example.com/gen
 ```
 
-For domain `shop.order`, this derives module `example.com/gen/shop/orderapi` and package `orderapi`. `--go-module` overrides the module path. Use `gen go --api` to generate into an existing module. `--api` and `--pub` are mutually exclusive; default Go generation supplies backend implementations, while `--pub` selects backend public contracts. `--api` accepts repeatable `--actor domain.NameActor` filters that select API services by their `for` audiences; see the [CLI reference](/docs/cli) for the selection and dependency rules.
+For domain `shop.order`, this derives module `example.com/gen/shop/orderapi` and package `orderapi`. `--go-module-path` overrides the module path. Use `gen go --api` to generate into an existing module. `--api` and `--pub` are mutually exclusive; default Go generation supplies backend implementations, while `--pub` selects backend public contracts. `--api` accepts repeatable `--actor domain.NameActor` filters that select API services by their `for` audiences; see the [CLI reference](/docs/cli) for the selection and dependency rules.
 
 API clients depend on `go.yorun.ai/vrpc` v0.17.0 or later and default to v0.17.0; `--go-vrpc-version` selects the release and rejects anything older. UUID uses native `uuid.UUID`; other extended scalar types come from `go.yorun.ai/skel/types`. Cross-domain types are imported from the corresponding `xxxapi` package, and API clients never depend on Vine.
 

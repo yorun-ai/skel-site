@@ -22,7 +22,7 @@ The Go binary directory must be on `PATH`. If the shell can't find skelc, check 
 CI and reproducible generation environments should pin an exact version:
 
 ```bash
-go install go.yorun.ai/skel/cmd/skelc@v0.35.0
+go install go.yorun.ai/skel/cmd/skelc@v0.38.0
 ```
 
 The module path is `go.yorun.ai/skel`; the executable is named `skelc`.

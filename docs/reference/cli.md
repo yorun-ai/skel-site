@@ -25,7 +25,7 @@ diagnostics, using JSONL by default. Select human-readable logs explicitly
 with:
 
 ```bash
-skelc --log-format text gen go-module --skel-in ./domain/user/skel --go-out ./domain/user/skeled/golang --go-module go.yorun.ai/app/demo/user
+skelc --log-format text gen go-module --skel-in ./domain/user/skel --go-out ./domain/user/skeled/golang --go-module-path go.yorun.ai/app/demo/user
 ```
 
 Ordinary logs carry `level` and `message`; structured diagnostics also include `code`, `severity`, and `range`, with optional `related` and `suggestion` fields:
@@ -443,7 +443,7 @@ Generate a standalone module:
 skelc gen go-module \
   --skel-in ./domain/user/skel \
   --go-out ./domain/user/skeled/golang \
-  --go-module example.com/demo/user/skeled
+  --go-module-path example.com/demo/user/skeled
 ```
 
 Generate regular and public modules together:
@@ -452,9 +452,9 @@ Generate regular and public modules together:
 skelc gen go-module \
   --skel-in ./domain/user/skel \
   --go-out ./domain/user/skeled/golang \
-  --go-module example.com/demo/user/skeled \
+  --go-module-path example.com/demo/user/skeled \
   --go-pub-out ./domain/user/pub/skeled/golang \
-  --go-pub-module example.com/demo/user/skeledpub
+  --go-pub-module-path example.com/demo/user/skeledpub
 ```
 
 For external domains, supply both Skel and generated Go import mappings:
@@ -465,18 +465,18 @@ skelc gen go-module \
   --skel-import demo.user=./domain/user/pub/skel \
   --go-import demo.user=example.com/demo/user/skeledpub \
   --go-out ./domain/order/skeled/golang \
-  --go-module example.com/demo/order/skeled
+  --go-module-path example.com/demo/order/skeled
 ```
 
 `--go-module-prefix` can derive external public module paths when every domain follows a shared naming convention. Explicit `--go-import domain=module` mappings take precedence.
 
 Generation validates the module metadata it writes. Main and public module identities, including paths derived from a prefix, must be valid Go module paths, and Go import versions must be complete `v`-prefixed semantic versions compatible with their module paths. Mappings that name the same Go module must agree on its version; a conflict, including one that overrides the selected runtime dependency, fails generation.
 
-Both `gen go` and `gen go-module` accept `--api` for portal clients or `--pub` for backend public contracts. The flags are mutually exclusive and cannot be combined with `--go-pub-out` or `--go-pub-module`. Both commands support `--skel-import` and `--go-import`.
+Both `gen go` and `gen go-module` accept `--api` for portal clients or `--pub` for backend public contracts. The flags are mutually exclusive and cannot be combined with `--go-pub-out` or `--go-pub-module-path`. Both commands support `--skel-import` and `--go-import`.
 
 With `--api`, `--go-vrpc-version` selects the vRPC release written into the generated module, which must be v0.17.0 or later; `--go-vine-version` does not apply. A module prefix derives `example.com/gen/shop/orderapi` for domain `shop.order`, and foreign domains use their corresponding API modules. Backend Go output requires Vine v0.33.0 or later for descriptor registration and native UUID CBOR support, and defaults to v0.33.0; see [compatibility](/docs/compatibility#generated-output-contract).
 
-`gen go --api`, `gen go-module --api`, and `gen ts --api` accept repeatable `--actor domain.NameActor` flags. Only services whose `for` declarations match a selected fully qualified actor name are generated. Multiple actors select the union; without `--prune`, omitting the flag selects all API services. Selected services retain all methods, regardless of authentication or permissions. Unknown names, short names, and import aliases are errors. Without `--prune`, explicitly public data and enums remain available; other data and external type dependencies are collected only from selected services.
+`gen go --api`, `gen go-module --api`, `gen ts --api` and `gen ts-package --api` accept repeatable `--actor domain.NameActor` flags. Only services whose `for` declarations match a selected fully qualified actor name are generated. Multiple actors select the union; without `--prune`, omitting the flag selects all API services. Selected services retain all methods, regardless of authentication or permissions. Unknown names, short names, and import aliases are errors. Without `--prune`, explicitly public data and enums remain available; other data and external type dependencies are collected only from selected services.
 
 ```bash
 skelc gen ts --api \
@@ -496,18 +496,18 @@ skelc gen ts --api --prune --actor demo.user.UserActor --name demo.user.Extra \
   --skel-in ./skel --ts-out ./generated/user-api
 ```
 
-Pruning retains only selected services/types and their local type dependencies, including recursive types and generic arguments. Unreferenced public data/enums are omitted. Only `--name` roots means no services; actor and type roots together select their union. `--prune` requires `--api` and at least one root; `--name` requires `--prune` and must name a current-domain data or enum. Foreign type roots must be generated in their owning domain. This applies to `gen go`, `gen go-module`, and `gen ts` (including `--ts-as-module`). Without `--prune`, public types are preserved. `schema dep --api` shares the generation selection logic; language imports and package dependencies follow the resulting view.
+Pruning retains only selected services/types and their local type dependencies, including recursive types and generic arguments. Unreferenced public data/enums are omitted. Only `--name` roots means no services; actor and type roots together select their union. `--prune` requires `--api` and at least one root; `--name` requires `--prune` and must name a current-domain data or enum. Foreign type roots must be generated in their owning domain. This applies to `gen go`, `gen go-module`, `gen ts` and `gen ts-package`. Without `--prune`, public types are preserved. `schema dep --api` shares the generation selection logic; language imports and package dependencies follow the resulting view.
 
 ### Module parameters
 
 - `--skel-import domain=PATH`: external Skel domain path; repeat for transitive imports
-- `--go-module MODULE`: explicit module path for the current output
+- `--go-module-path MODULE`: explicit module path for the current output
 - `--go-pub-out PATH`: public Go module output directory; requires `--go-out`
-- `--go-pub-module MODULE`: explicit public output module; defaults to the current module plus `pub`
+- `--go-pub-module-path MODULE`: explicit public output module; defaults to the current module plus `pub`
 - `--go-import domain=PACKAGE`: Go import path for an external domain; repeatable
 - `--go-module-prefix PREFIX`: derives Go module and import paths
 
-`--go-module-prefix`, `--go-module`, and `--go-pub-module` must not end with `/`.
+`--go-module-prefix`, `--go-module-path`, and `--go-pub-module-path` must not end with `/`.
 
 ### Generation behavior
 
@@ -539,16 +539,20 @@ skelc gen ts --api \
 
 `gen ts` requires `--api` and rejects `--pub`. By default it emits API clients, their data dependencies, and explicitly public data and enums; a domain without API services can still produce a types-only API package.
 
-To generate package metadata, add `--ts-as-module` and identify the package with `--ts-module` or `--ts-module-scope`. Map external domains with repeatable `--ts-import domain=package` flags:
+Use `gen ts-package --api` to generate a TypeScript source package. Set the package name with `--ts-package-name`, or derive it from `--ts-package-scope` and `--ts-package-prefix`; provide external Skel contracts with `--skel-import domain=PATH` and their npm imports with `--ts-import domain=package[@version]`:
 
 ```bash
-skelc gen ts --api \
-  --skel-in ./domain/user/skel \
-  --ts-out ./domain/user/pub/skel/typescript \
-  --skel-import demo.user=./domain/user/pub/skel
+skelc gen ts-package --api \
+  --ts-package-name @example/order-api \
+  --skel-in ./domain/order/skel \
+  --ts-out ./generated/order-api \
+  --skel-import demo.user=./domain/user/pub/skel \
+  --ts-import 'demo.user=@example/user-api@^2.0.0'
 ```
 
-Generated package names and dependency package names must be valid lowercase npm names, such as `@example/client`. Explicit version constraints for the same npm package must agree, and conflicting constraints fail generation. Inferred wildcard versions do not override explicit constraints.
+The output contains the sources and a `package.json` that exports `./index.ts`. The example maps `demo.user` to `@example/user-api` with peer version `^2.0.0`; an unversioned mapping uses `*`. Import the package by name and install its declared peer dependencies, including `@yorun-ai/vrpc`.
+
+When several domains map to the same npm package, an explicit version takes precedence over an unversioned mapping. Conflicting explicit versions fail generation.
 
 ## Generate public Skel
 

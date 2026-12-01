@@ -42,7 +42,7 @@ Then supply the physical mapping during generation:
 --skel-import demo.user=../user/pub/skel
 ```
 
-The logical domain name stays stable while build environments map paths and language package names. Go and TypeScript generation layers on `--go-import` and `--ts-import` respectively.
+The logical domain name stays stable while build environments map paths and language package names. Use `--go-import` for Go and `--ts-import` for TypeScript; `gen ts-package` can also derive external npm package names from `--ts-package-scope` and `--ts-package-prefix`.
 
 ## Output Ownership
 
